@@ -472,12 +472,19 @@ class UsersEvaluationController extends Controller
         return 'N/A';
     }
 
-    public function destroy(UsersEvaluation $usersEvaluation)
+    public function destroy(UsersEvaluation $usersEvaluation, Request $request)
     {
         $authUser = Auth::user();
         if($authUser->roles()->where('name', 'admin')->orWhere('name', 'hr')->exists()){
+
+            $validated = $request->validate(
+                [
+                    'reason'    => ['required']
+                ]
+            );
+
             DB::transaction(
-                function () use ($usersEvaluation) {
+                function () use ($usersEvaluation, $validated) {
                     $info = sprintf(
                         "An evaluation has been deleted.\n\nEvaluation Type: %s\nStatus: %s\nQuarter: %s\nEmployee: %s\nEvaluator: %s",
                         $usersEvaluation->evaluationType,
@@ -492,7 +499,8 @@ class UsersEvaluationController extends Controller
                         [
                             'deleted_by'    =>  Auth::id(),
                             'type'          =>  LogTypes::DELETED_EVALUATION,
-                            'info'          =>  $info
+                            'info'          =>  $info,
+                            'reason'        =>  $validated['reason']
                         ]
                     );
                 }

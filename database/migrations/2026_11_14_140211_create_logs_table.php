@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignIdFor(User::class,'deleted_by')->constrained()->cascadeOnDelete();
             $table->enum('type',[LogTypes::DELETED_USER, LogTypes::DELETED_EVALUATION]);
             $table->string('info');
+            $table->text('reason');
             $table->timestamps();
         });
     }

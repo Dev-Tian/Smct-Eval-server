@@ -1159,7 +1159,7 @@ class UserController extends Controller
     }
 
     //destroy || delete
-    public function deleteUser(User $user)
+    public function deleteUser(User $user,Request $request)
     {
         if($user->evaluations()->exists() || $user->doesEvaluated()->exists()){
             return response()->json(
@@ -1170,8 +1170,14 @@ class UserController extends Controller
             );
         }
 
+        $validate = $request->validate(
+            [
+                'reason'    => ['required']
+            ]
+        );
+
          DB::transaction(
-                function () use ($user) {
+                function () use ($user, $validate) {
                     $info = "A User name ".$user->fname." ".$user->lname." has been deleted.";
                     $user->delete();
 
@@ -1179,7 +1185,8 @@ class UserController extends Controller
                         [
                             'deleted_by'    =>  Auth::id(),
                             'type'          =>  LogTypes::DELETED_USER,
-                            'info'          =>  $info
+                            'info'          =>  $info,
+                            'reason'        =>  $validate['reason']
                         ]
                     );
                 }
